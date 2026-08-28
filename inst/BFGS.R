@@ -38,7 +38,11 @@ getInitialDesign <- function(algorithm, input, output) {
         print("optim() ended")
         print(o)
         sink(type='output')
-        ask_Y(id=algorithm$id,matrix(NaN,ncol=algorithm$d))
+        # Signal completion to the main session with a NaN design. run.algorithm()
+        # stops iterating as soon as it sees this, so it never tell_Y()s back: use a
+        # short timeout and swallow the expected "timeout" error, otherwise this
+        # future worker would stay blocked forever waiting for that reply.
+        try(ask_Y(id=algorithm$id,matrix(NaN,ncol=algorithm$d),timeout=5),silent=TRUE)
     })
     algorithm$i = 0
     

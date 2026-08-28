@@ -1,9 +1,5 @@
 library(testthat)
 skip_on_cran()
-# Emulates multiple R sessions with `future` multisession workers talking over a
-# file-based ask/tell handshake; that deadlocks intermittently on headless CI
-# runners, so keep this to local runs.
-skip_on_ci()
 
 library(future)
 
