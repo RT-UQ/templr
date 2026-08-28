@@ -1,7 +1,7 @@
 Package: templr
 Type: Package
 Title: MASCOTNUM / RT-UQ Algorithms Template Tools
-Version: 0.2-4
+Version: 0.2-4.1
 Date: 2026-08-26
 Author: Yann Richet [aut, cre] (<https://orcid.org/0000-0002-5677-8458>)
 Maintainer: Yann Richet <yann.richet@asnr.fr>
@@ -20,6 +20,6 @@ License: Apache License (>= 2)
 Encoding: UTF-8
 Depends: R (>= 4.0)
 Imports: utils, stats, remotes, xml2, jsonlite
-Suggests: testthat, future, mco, praise
+Suggests: testthat, future, mco, praise, curl
 URL: https://github.com/MASCOTNUM/templr
 Config/roxygen2/version: 8.0.0
