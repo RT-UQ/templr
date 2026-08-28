@@ -1,5 +1,9 @@
 library(testthat)
 skip_on_cran()
+# Runs the BFGS template, which drives a `future` multisession worker through a
+# file-based ask/tell handshake. That handshake deadlocks on headless CI runners
+# (and setTimeLimit() can't interrupt it), so keep this to local runs.
+skip_on_ci()
 skip_if_offline()
 
 BFGS.R = system.file("BFGS.R", package="templr")

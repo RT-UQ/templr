@@ -2,6 +2,7 @@
 
 test_that("import from CRAN works", {
   skip_on_cran()
+  skip_on_ci()  # real CRAN/GitHub installs: too slow/flaky for CI, run locally
   skip_if_offline()
 
   # Test importing a small, stable package from CRAN (jsonlite is a good example)
@@ -26,6 +27,7 @@ test_that("import from CRAN works", {
 
 test_that("import from GitHub HEAD works", {
   skip_on_cran()
+  skip_on_ci()  # real CRAN/GitHub installs: too slow/flaky for CI, run locally
   skip_if_offline()
   skip_if_not_installed("remotes")
   
@@ -50,6 +52,7 @@ test_that("import from GitHub HEAD works", {
 
 test_that("import from GitHub tag works", {
   skip_on_cran()
+  skip_on_ci()  # real CRAN/GitHub installs: too slow/flaky for CI, run locally
   skip_if_offline()
   skip_if_not_installed("remotes")
   
@@ -80,6 +83,7 @@ test_that("import from GitHub tag works", {
 
 test_that("import handles invalid package names gracefully", {
   skip_on_cran()
+  skip_on_ci()  # real CRAN/GitHub installs: too slow/flaky for CI, run locally
   
   temp_lib <- tempfile("test_lib_invalid")
   dir.create(temp_lib, recursive = TRUE)
@@ -91,6 +95,7 @@ test_that("import handles invalid package names gracefully", {
 
 test_that("import with force=TRUE reinstalls an already loadable package", {
   skip_on_cran()
+  skip_on_ci()  # real CRAN/GitHub installs: too slow/flaky for CI, run locally
   skip_if_offline()
 
   temp_lib <- tempfile("test_lib_force")
@@ -121,6 +126,7 @@ test_that("import with force=TRUE reinstalls an already loadable package", {
 
 test_that("import handles invalid GitHub repos gracefully", {
   skip_on_cran()
+  skip_on_ci()  # real CRAN/GitHub installs: too slow/flaky for CI, run locally
   skip_if_offline()
   skip_if_not_installed("remotes")
   
