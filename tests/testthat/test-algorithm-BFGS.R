@@ -21,10 +21,10 @@ o_ref = optim(par = (pi/2-pi/3)/2,
               f,
               lower=-pi/3,upper=pi/2,
               method="L-BFGS-B",control=list(maxit=10))
-o_run = run.algorithm(BFGS.R,
+o_run = with_timeout(run.algorithm(BFGS.R,
                        f,
                        list(x=list(min=-pi/3,max=pi/2)),
-                      work_dir=tempdir())
+                      work_dir=tempdir()))
 
 argmin = as.numeric(gsub(".*<argmin>","",gsub("</argmin>.*","",o_run)))
 expect_equal(argmin,o_ref$par)
@@ -43,10 +43,10 @@ o_ref = optim(par=c(.5,.5),
               lower=c(0,0),upper=c(1,1),
               method="L-BFGS-B",control=list(maxit=10))
 
-o_run  = run.algorithm(BFGS.R,
+o_run  = with_timeout(run.algorithm(BFGS.R,
                      branin01,
                      list(x1=list(min=0,max=1),x2=list(min=0,max=1)),options=list(maxit=10),
-                     work_dir=tempdir())
+                     work_dir=tempdir()))
 
 argmin = as.numeric(strsplit(gsub(".*<argmin>","",gsub("</argmin>.*","",o_run)),",")[[1]])
 expect_equal(argmin,o_ref$par)
@@ -65,10 +65,10 @@ o_ref = optim(par=c(2.5,7.5),
               lower=c(-5,0),upper=c(10,15),
               method="L-BFGS-B",control=list(maxit=10))
 
-o_run  = run.algorithm(BFGS.R,
+o_run  = with_timeout(run.algorithm(BFGS.R,
                      branin,
                      list(x1=list(min=-5,max=10),x2=list(min=0,max=15)),
-                     work_dir=tempdir())
+                     work_dir=tempdir()))
 
 argmin = as.numeric(strsplit(gsub(".*<argmin>","",gsub("</argmin>.*","",o_run)),",")[[1]])
 expect_equal(argmin,o_ref$par)

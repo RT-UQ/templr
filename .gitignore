@@ -4,3 +4,8 @@
 .Ruserdata
 renv
 .Rprofile
+
+# test run artifacts
+tests/testthat/*.out
+tests/testthat/*.png
+tests/testthat/_problems/

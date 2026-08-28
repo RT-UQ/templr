@@ -8,7 +8,7 @@ test_that("run.algorithm with overwrite=FALSE stops when work_dir already has sa
   dir.create(work_dir)
   on.exit(unlink(work_dir, recursive = TRUE), add = TRUE)
 
-  run.algorithm(Brent.R, f, list(x = list(min = 0, max = pi / 2)), work_dir = work_dir)
+  with_timeout(run.algorithm(Brent.R, f, list(x = list(min = 0, max = pi / 2)), work_dir = work_dir))
   expect_true(length(list.files(work_dir, pattern = "\\.Rds$")) > 0)
 
   expect_error(
@@ -22,9 +22,9 @@ test_that("run.algorithm with overwrite=TRUE (default) re-runs into an existing 
   dir.create(work_dir)
   on.exit(unlink(work_dir, recursive = TRUE), add = TRUE)
 
-  run.algorithm(Brent.R, f, list(x = list(min = 0, max = pi / 2)), work_dir = work_dir)
+  with_timeout(run.algorithm(Brent.R, f, list(x = list(min = 0, max = pi / 2)), work_dir = work_dir))
   expect_error(
-    run.algorithm(Brent.R, f, list(x = list(min = 0, max = pi / 2)), work_dir = work_dir),
+    with_timeout(run.algorithm(Brent.R, f, list(x = list(min = 0, max = pi / 2)), work_dir = work_dir)),
     NA
   )
 })

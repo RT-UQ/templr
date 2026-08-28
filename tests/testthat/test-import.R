@@ -10,7 +10,7 @@ test_that("import from CRAN works", {
   on.exit(unlink(temp_lib, recursive = TRUE), add = TRUE)
   
   # Import from CRAN
-  result <- import("jsonlite", lib.loc = temp_lib)
+  result <- with_timeout(import("jsonlite", lib.loc = temp_lib))
   
   expect_true(result$jsonlite)
 
@@ -36,7 +36,7 @@ test_that("import from GitHub HEAD works", {
   on.exit(unlink(temp_lib, recursive = TRUE), add = TRUE)
   
   # Import from GitHub HEAD
-  result <- import("github:rladies/praise", lib.loc = temp_lib)
+  result <- with_timeout(import("github:rladies/praise", lib.loc = temp_lib))
   expect_true(result$praise)
 
   if (! ("praise" %in% rownames(installed.packages()))) {
@@ -60,7 +60,7 @@ test_that("import from GitHub tag works", {
   on.exit(unlink(temp_lib, recursive = TRUE), add = TRUE)
   
   # Import from GitHub tag (e.g., r-lib/praise@v1.0.0)
-  result <- import("github:rladies/praise@v1.0.0", lib.loc = temp_lib)
+  result <- with_timeout(import("github:rladies/praise@v1.0.0", lib.loc = temp_lib))
   
   expect_true(result$praise)
 
@@ -86,7 +86,7 @@ test_that("import handles invalid package names gracefully", {
   on.exit(unlink(temp_lib, recursive = TRUE), add = TRUE)
   
   # Test with non-existent package
-  expect_error(import("nonexistent_package_xyz123", lib.loc = temp_lib))
+  expect_error(with_timeout(import("nonexistent_package_xyz123", lib.loc = temp_lib)))
 })
 
 test_that("import with force=TRUE reinstalls an already loadable package", {
@@ -108,7 +108,7 @@ test_that("import with force=TRUE reinstalls an already loadable package", {
 
   # Re-import with force=TRUE should reinstall into temp_lib (not just report it as
   # already loaded/skip, which is what would happen without force)
-  result_forced <- import("praise", lib.loc = temp_lib, force = TRUE)
+  result_forced <- with_timeout(import("praise", lib.loc = temp_lib, force = TRUE))
   expect_true(result_forced$praise)
   second_install_time <- file.info(file.path(temp_lib, "praise"))$mtime
 
@@ -129,5 +129,5 @@ test_that("import handles invalid GitHub repos gracefully", {
   on.exit(unlink(temp_lib, recursive = TRUE), add = TRUE)
   
   # Test with non-existent GitHub repo
-  expect_error(import("nonexistent-org/nonexistent-repo", lib.loc = temp_lib))
+  expect_error(with_timeout(import("nonexistent-org/nonexistent-repo", lib.loc = temp_lib)))
 })
