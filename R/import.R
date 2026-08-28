@@ -23,9 +23,15 @@ import = function(...,
     # Checks whether the version of an already loadable package matches a requested tag/version
     version_matches_tag = function(name, tag, lib.loc) {
         if (is.null(tag)) return(TRUE) # no specific version requested: anything loadable is fine
-        v = tryCatch(as.character(utils::packageVersion(name, lib.loc = lib.loc)), error = function(e) NA)
-        if (is.na(v)) return(FALSE)
-        identical(v, gsub("^v","",tag))
+        v = tryCatch(utils::packageVersion(name, lib.loc = lib.loc), error = function(e) NULL)
+        if (is.null(v)) return(FALSE)
+        want = gsub("^v","",tag)
+        # Compare as versions so that separator differences ('1.0-0' vs '1.0.0') still match;
+        # fall back to a literal string match for non-version tags (branch names, SHAs, ...).
+        cmp = tryCatch(v == numeric_version(want), error = function(e) NA)
+        if (isTRUE(cmp)) return(TRUE)
+        if (isFALSE(cmp)) return(FALSE)
+        identical(as.character(v), want)
     }
 
     if (is.character(lib.loc) && !dir.exists(lib.loc)) {
