@@ -30,13 +30,14 @@ run.algorithm(
 
 \item{work_dir}{working directory to run algorithm. will store output files, images, ..}
 
-\item{overwrite}{if FALSE, stop with an error when work_dir already contains saved data (.Rds) from a previous run instead of silently overwriting it (default: TRUE)}
+\item{overwrite}{if FALSE, stop with an error when work_dir already contains saved data (.Rds or X_/Y_ .csv) from a previous run instead of silently overwriting it (default: TRUE)}
 
 \item{trace}{display running info}
 
 \item{silent}{quietness}
 
-\item{save_data}{enable (by default) saving of data (in .Rds) along algorithm iterations.}
+\item{save_data}{enable (by default) saving of data along algorithm iterations: evaluated points in X_iii.csv / Y_iii.csv
+(one row per point, first column 'id' as "iii_jj" = iteration_point), other objects in .Rds.}
 }
 \value{
 algorithm result (and algorithm object & files as attributes)
