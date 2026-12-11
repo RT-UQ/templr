@@ -184,10 +184,11 @@ paste.XY = function(X,Y) {
 #' @param output list of output names
 #' @param options algorithm options to overload default ones
 #' @param work_dir working directory to run algorithm. will store output files, images, ..
-#' @param overwrite if FALSE, stop with an error when work_dir already contains saved data (.Rds) from a previous run instead of silently overwriting it (default: TRUE)
+#' @param overwrite if FALSE, stop with an error when work_dir already contains saved data (.Rds or X_/Y_ .csv) from a previous run instead of silently overwriting it (default: TRUE)
 #' @param trace display running info
 #' @param silent quietness
-#' @param save_data enable (by default) saving of data (in .Rds) along algorithm iterations.
+#' @param save_data enable (by default) saving of data along algorithm iterations: evaluated points in X_iii.csv / Y_iii.csv
+#'   (one row per point, first column 'id' as "iii_jj" = iteration_point), other objects in .Rds.
 #'
 #' @return algorithm result (and algorithm object & files as attributes)
 #' @export
@@ -231,7 +232,7 @@ run.algorithm <- function(algorithm_file,
     
     dir.create(work_dir, showWarnings = !silent)
     if (save_data && !overwrite) {
-        existing_rds = list.files(work_dir, pattern="\\.Rds$")
+        existing_rds = list.files(work_dir, pattern="(\\.Rds|^[XY]_[0-9]+\\.csv)$")
         if (length(existing_rds)>0)
             stop(paste0("work_dir '",work_dir,"' already contains saved data (",paste0(collapse=", ",existing_rds),"). Use overwrite=TRUE to replace it, or choose another work_dir."))
     }
@@ -269,7 +270,7 @@ run.algorithm <- function(algorithm_file,
     
     if(!is.matrix(X0)) X0=as.matrix(X0,ncol=length(input),byrow = T)
     colnames(X0) <- names(input)
-    if (save_data) saveRDS(X0,file.path(".",paste0("X_0.Rds")))
+    ids = sprintf("%03d_%02d", 0, seq_len(nrow(X0)))
     if (!silent) trace(capture.output(print(X0)))
 
     F = function(X) {
@@ -283,7 +284,7 @@ run.algorithm <- function(algorithm_file,
     Y0 = F(X0)
     t1 = Sys.time()-t0
     trace(paste0("                      ... in ",format(t1,digits=3)," s"))
-    if (save_data) saveRDS(Y0,file.path(".",paste0("Y_0.Rds")))
+    if (save_data) write.XY(X0,Y0,ids,0)
     if (!silent) trace(capture.output(print(Y0)))
 
     Xi = X0
@@ -315,8 +316,7 @@ run.algorithm <- function(algorithm_file,
             stop("Error while computing getNextDesign:\n",err,"\n with data:\n",paste.XY(Xi,Yi))
         }
 
-        if (save_data) saveRDS(Xi,file.path(".",paste0("X_",i,".Rds")))
-        if (save_data) saveRDS(Yi,file.path(".",paste0("Y_",i,".Rds")))
+        if (save_data) write.XY(Xi,Yi,ids,i)
         if (save_data) saveRDS(instance,file.path(".",paste0("algorithm_",i,".Rds")))
 
         if (is.null(Xj) | any(is.na(Xj)) | any(is.nan(Xj)) | length(Xj) == 0) {
@@ -327,6 +327,7 @@ run.algorithm <- function(algorithm_file,
             Yj = F(Xj)
             t1 = Sys.time()-t0
             trace(paste0("                      ... in ",format(t1,digits=3)," s"))
+            ids = c(ids, sprintf("%03d_%02d", i, seq_len(nrow(Yj))))
             Xi = rbind(Xi,Xj)
             Yi = rbind(Yi,Yj)
 
@@ -354,4 +355,12 @@ run.algorithm <- function(algorithm_file,
     attr(res,"files")<-instance$files
     attr(res,"algorithm")<-instance
     return(res)
+}
+
+# Save evaluated points as X_iii.csv / Y_iii.csv, with an 'id' column ("iii_jj" = iteration_point)
+write.XY <- function(X, Y, ids, i) {
+    utils::write.csv(data.frame(id = ids, X, check.names = FALSE),
+                     paste0("X_", sprintf("%03d", i), ".csv"), row.names = FALSE)
+    utils::write.csv(data.frame(id = ids, Y, check.names = FALSE),
+                     paste0("Y_", sprintf("%03d", i), ".csv"), row.names = FALSE)
 }
